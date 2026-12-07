@@ -556,8 +556,9 @@ export function CameraPlayer({
               </button>
             </div>
           </div>
+        </header>
 
-          <div className="relative min-h-0 flex-1 overflow-hidden bg-zinc-100">
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-zinc-100">
             <video
               ref={videoRef}
               className="h-full w-full object-contain"
@@ -787,7 +788,7 @@ export function CameraPlayer({
             ) : null}
 
             <p className="mt-2 hidden text-[10px] text-zinc-500 sm:block">
-              ← → switch camera · M mute · F fullscreen · Esc close
+              Left Right switch camera · M mute · F fullscreen · Esc close
             </p>
           </div>
         </div>
