@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Sentinel VMS',
+  title: 'Baaj Konajar',
   description: 'Live camera surveillance over RTSP, WebRTC, and HLS.',
 };
 

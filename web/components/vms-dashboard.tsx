@@ -223,7 +223,7 @@ export function VmsDashboard() {
             </div>
             <div>
               <h1 className="text-sm font-semibold tracking-tight text-white sm:text-base">
-                Sentinel VMS
+                Baaj Konajar
               </h1>
               <p className="hidden text-[10px] uppercase tracking-[0.18em] text-zinc-500 sm:block">
                 Live surveillance console
@@ -504,7 +504,7 @@ export function VmsDashboard() {
       <footer className="border-t border-line/60">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-1.5 px-4 py-5 text-[11px] text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            Sentinel VMS · Node control plane · MediaMTX media server
+            Baaj Konajar · Node control plane · MediaMTX media server
           </p>
           <p className="font-mono">
             RTSP/TCP → WebRTC / HLS · Updated {formatTime(lastUpdated)}

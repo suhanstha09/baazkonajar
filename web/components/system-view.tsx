@@ -84,7 +84,6 @@ export function SystemView({
           label="NVRs"
           value={nvrs.length}
           hint="RTSP/TCP sources"
-          tone="cyan"
         />
         <StatTile
           icon={Database}
@@ -97,14 +96,12 @@ export function SystemView({
           label="Live paths"
           value={livePaths}
           hint={`${activeCameras} cameras active`}
-          tone={livePaths > 0 ? 'emerald' : 'default'}
         />
         <StatTile
           icon={Users}
           label="Viewers"
           value={totalReaders}
           hint="Active readers across paths"
-          tone={totalReaders > 0 ? 'violet' : 'default'}
         />
       </section>
 
@@ -118,15 +115,15 @@ export function SystemView({
           return (
             <div
               key={nvr.id}
-              className="rounded-xl border border-line bg-panel/70 p-4"
+              className="rounded-xl border border-zinc-300 bg-zinc-100 p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-panel-raised">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-100">
                     <Router className="h-4 w-4 text-zinc-400" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-white">
+                    <h3 className="text-sm font-semibold text-zinc-900">
                       {nvr.name}
                     </h3>
                     <p className="font-mono text-[11px] text-zinc-500">
@@ -134,31 +131,31 @@ export function SystemView({
                     </p>
                   </div>
                 </div>
-                <span className="rounded border border-emerald-400/20 bg-emerald-400/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                <span className="rounded border border-zinc-300 bg-zinc-100 text-zinc-200 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
                   {nvr.transport}
                 </span>
               </div>
 
-              <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line/70 pt-3 text-xs">
+              <div className="mt-4 grid grid-cols-3 gap-2 border-t border-zinc-300/70 pt-3 text-xs">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-wider text-zinc-500">
                     Cameras
                   </p>
-                  <p className="mt-1 font-semibold text-zinc-200">
+                  <p className="mt-1 font-semibold text-zinc-900">
                     {nvr.cameras}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-wider text-zinc-500">
                     Active
                   </p>
-                  <p className="mt-1 font-semibold text-zinc-200">{active}</p>
+                  <p className="mt-1 font-semibold text-zinc-900">{active}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+                  <p className="text-[10px] uppercase tracking-wider text-zinc-500">
                     Transport
                   </p>
-                  <p className="mt-1 font-semibold uppercase text-zinc-200">
+                  <p className="mt-1 font-semibold uppercase text-zinc-900">
                     RTSP
                   </p>
                 </div>
@@ -167,14 +164,14 @@ export function SystemView({
           );
         })}
 
-        <div className="rounded-xl border border-line bg-panel/70 p-4 lg:col-span-2">
+        <div className="rounded-xl border border-zinc-300 bg-zinc-100 p-4 lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-panel-raised">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-100">
                 <ShieldCheck className="h-4 w-4 text-zinc-400" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-zinc-900">
                   MediaMTX control plane
                 </h3>
                 <p className="font-mono text-[11px] text-zinc-500">
@@ -188,8 +185,8 @@ export function SystemView({
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium',
                   health?.mediamtx.reachable
-                    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                    : 'border-rose-400/20 bg-rose-400/10 text-rose-300',
+                    ? 'border-zinc-300 bg-zinc-100 text-zinc-800'
+                    : 'border-zinc-300 bg-zinc-100 text-zinc-400',
                 )}
               >
                 <StatusDot
@@ -201,7 +198,7 @@ export function SystemView({
                 type="button"
                 onClick={() => void runSync()}
                 disabled={syncing}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-2.5 text-[11px] font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-panel-raised disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-100 text-zinc-900 transition hover:border-zinc-400 hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-60"
               >
                 <RefreshCw
                   className={cn('h-3.5 w-3.5', syncing && 'animate-spin')}
@@ -211,73 +208,73 @@ export function SystemView({
             </div>
           </div>
 
-          <div className="mt-4 grid gap-3 border-t border-line/70 pt-3 text-xs sm:grid-cols-3">
+          <div className="mt-4 grid gap-3 border-t border-zinc-300/70 pt-3 text-xs sm:grid-cols-3">
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+              <p className="text-[10px] uppercase tracking-wider text-zinc-500">
                 Last sync
               </p>
-              <p className="mt-1 text-zinc-200">
+              <p className="mt-1 text-zinc-900">
                 {relativeTime(health?.mediamtx.lastSync)}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+              <p className="text-[10px] uppercase tracking-wider text-zinc-500">
                 Adapter uptime
               </p>
-              <p className="mt-1 text-zinc-200">
+              <p className="mt-1 text-zinc-900">
                 {health ? formatUptime(health.uptimeSeconds) : '—'}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-zinc-600">
+              <p className="text-[10px] uppercase tracking-wider text-zinc-500">
                 Health
               </p>
-              <p className="mt-1 capitalize text-zinc-200">
+              <p className="mt-1 capitalize text-zinc-900">
                 {health?.status ?? 'unknown'}
               </p>
             </div>
           </div>
 
           {health?.mediamtx.lastSyncError ? (
-            <p className="mt-3 rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-[11px] text-rose-300">
+            <p className="mt-3 rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-[11px] text-zinc-400">
               {health.mediamtx.lastSyncError}
             </p>
           ) : null}
 
           {notice ? (
-            <p className="mt-3 rounded-lg border border-line bg-panel-raised px-3 py-2 text-[11px] text-zinc-300">
+            <p className="mt-3 rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2 text-[11px] text-zinc-400">
               {notice}
             </p>
           ) : null}
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-line bg-panel/70">
-        <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-xl border border-zinc-300 bg-zinc-100">
+        <div className="flex flex-col gap-3 border-b border-zinc-300 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <HardDrive className="h-4 w-4 text-zinc-500" />
-            <h3 className="text-sm font-semibold text-white">
+            <HardDrive className="h-4 w-4 text-zinc-400" />
+            <h3 className="text-sm font-semibold text-zinc-900">
               MediaMTX paths
             </h3>
-            <span className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
+            <span className="rounded border border-zinc-300 bg-zinc-100 text-zinc-300 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider">
               {filteredPaths.length} / {paths.length}
             </span>
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
             <input
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
               placeholder="Filter paths…"
-              className="h-8 w-full rounded-lg border border-line bg-ink-900 pl-8 pr-8 font-mono text-[11px] text-zinc-200 placeholder:text-zinc-600 focus:border-accent/40 focus:outline-none focus:ring-2 focus:ring-accent/10"
+              className="h-8 w-full rounded-lg border border-zinc-300 bg-zinc-100 pl-8 pr-8 font-mono text-[11px] text-zinc-900 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-300"
             />
             {filter ? (
               <button
                 type="button"
                 onClick={() => setFilter('')}
                 aria-label="Clear filter"
-                className="absolute right-2 top-1/2 flex h-4 w-4 -translate-y-1/2 items-center justify-center text-zinc-500 hover:text-zinc-300"
+                className="absolute right-2 top-1/2 flex h-4 w-4 -translate-y-1/2 items-center justify-center text-zinc-400 hover:text-zinc-900"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -287,7 +284,7 @@ export function SystemView({
 
         <div className="max-h-[560px] overflow-auto">
           <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-panel-raised text-[10px] uppercase tracking-wider text-zinc-500">
+            <thead className="sticky top-0 z-10 bg-zinc-100 text-[10px] uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Path</th>
                 <th className="px-3 py-2.5 font-medium">State</th>
@@ -298,7 +295,7 @@ export function SystemView({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/60">
+            <tbody className="divide-y divide-zinc-300/60">
               {filteredPaths.map((path) => {
                 const isMain = path.name.endsWith('_main');
                 const baseName = isMain
@@ -308,34 +305,22 @@ export function SystemView({
                 return (
                   <tr
                     key={path.name}
-                    className="transition hover:bg-white/[0.02]"
+                    className="transition hover:bg-zinc-100"
                   >
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] text-zinc-300">
+                        <span className="font-mono text-[11px] text-zinc-500">
                           {baseName}
                         </span>
                         <span
-                          className={cn(
-                            'rounded px-1 py-0.5 font-mono text-[9px] uppercase tracking-wider',
-                            isMain
-                              ? 'bg-violet-400/10 text-violet-300'
-                              : 'bg-accent/10 text-accent',
-                          )}
-                        >
+                          className="rounded px-1 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-500">
                           {isMain ? 'main' : 'sub'}
                         </span>
                       </div>
                     </td>
                     <td className="px-3 py-2">
                       <span
-                        className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
-                          path.ready
-                            ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
-                            : 'border-line bg-white/[0.03] text-zinc-500',
-                        )}
-                      >
+                        className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 px-2 py-0.5 text-[10px] font-medium text-zinc-500">
                         <StatusDot
                           state={path.ready ? 'live' : 'idle'}
                           pulse={false}
@@ -343,13 +328,13 @@ export function SystemView({
                         {path.ready ? 'Live' : 'Idle'}
                       </span>
                     </td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-zinc-400">
+                    <td className="px-3 py-2 font-mono text-[11px] text-zinc-500">
                       {path.tracks?.join(', ') || '—'}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-[11px] text-zinc-300">
+                    <td className="px-3 py-2 text-right font-mono text-zinc-500">
                       {path.readers?.length ?? 0}
                     </td>
-                    <td className="px-4 py-2 text-right font-mono text-[11px] text-zinc-400">
+                    <td className="px-4 py-2 text-right font-mono text-zinc-500">
                       {formatBytes(path.bytesReceived)}
                     </td>
                   </tr>
