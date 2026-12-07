@@ -47,8 +47,7 @@ function waitForIceGathering(
   }
 
   return new Promise((resolve) => {
-    let settled =
-      false;
+    let settled = false;
 
     const finish = () => {
       if (settled) return;
@@ -170,9 +169,10 @@ function ControlButton({
       className={cn(
         'flex h-8 w-8 items-center justify-center rounded-lg border transition',
         active
-          ? 'border-emerald-400 bg-emerald-400/10 text-emerald-300'
-          : 'border-emerald-400 text-emerald-300 hover:border-emerald-400 hover:bg-emerald-400 hover:text-emerald-200',
-        disabled && 'cursor-not-allowed opacity-35 hover:border-transparent hover:bg-transparent hover:text-emerald-400',
+          ? 'border-accent/30 bg-accent/10 text-accent'
+          : 'border-transparent text-zinc-400 hover:border-line hover:bg-white/5 hover:text-zinc-200',
+        disabled &&
+          'cursor-not-allowed opacity-35 hover:border-transparent hover:bg-transparent hover:text-zinc-400',
       )}
     >
       {children}
@@ -183,10 +183,10 @@ function ControlButton({
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <span className="text-[10px] uppercase tracking-wider text-emerald-300">
+      <span className="text-[10px] uppercase tracking-wider text-zinc-600">
         {label}
       </span>
-      <p className="truncate font-mono text-[11px] text-zinc-400" title={value}>
+      <p className="truncate font-mono text-[11px] text-zinc-300" title={value}>
         {value}
       </p>
     </div>
@@ -464,7 +464,7 @@ export function CameraPlayer({
 
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `${camera.id}-${quality}-${new Date()`
+        link.download = `${camera.id}-${quality}-${new Date()
           .toISOString()
           .replace(/[:.]/g, '-')}.png`;
         link.click();
@@ -498,16 +498,14 @@ export function CameraPlayer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="player-title"
-        className="player-shell animate-fade-up flex h-[95dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/10 shadow-sm sm:h-[92vh]"
+        className="player-shell animate-fade-up flex h-[95dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-ink-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,1)] sm:h-[92vh]"
       >
-        <header className="flex items-center justify-between gap-4 border-b border-emerald-400/20 bg-emerald-400/10 px-3 py-3 sm:px-5">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-3 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-400/20 bg-emerald-400/10">
-              <CameraIcon className="h-4 w-4 text-emerald-400" />
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10">
+              <CameraIcon className="h-4 w-4 text-accent" />
               {phase === 'playing' ? (
-                <span
-                  className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-emerald-400 bg-emerald-400"
-                />
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-ink-900 bg-emerald-400" />
               ) : null}
             </div>
             <div className="min-w-0">
@@ -518,277 +516,281 @@ export function CameraPlayer({
                 >
                   {camera.name}
                 </h2>
-                <span className="hidden rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 lg:inline">
+                <span className="hidden rounded border border-line bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 lg:inline">
                   {camera.id}
                 </span>
               </div>
-              <p className="truncate text-[11px] text-zinc-400">
+              <p className="truncate text-[11px] text-zinc-500">
                 {camera.group ?? camera.nvrName} · {camera.nvrName}
               </p>
             </div>
+          </div>
 
-            <div className="flex shrink-0 items-center gap-1">
-              <span className="mr-2 hidden font-mono text-[11px] tabular-nums text-emerald-400 sm:inline">
-                {position.index + 1} / {position.total}
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="mr-2 hidden font-mono text-[11px] tabular-nums text-zinc-500 sm:inline">
+              {position.index + 1} / {position.total}
+            </span>
+            <ControlButton
+              label="Previous camera"
+              onClick={onPrev}
+              disabled={!onPrev}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </ControlButton>
+            <ControlButton
+              label="Next camera"
+              onClick={onNext}
+              disabled={!onNext}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </ControlButton>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close player"
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-zinc-400 transition hover:border-line hover:bg-white/5 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
+          <video
+            ref={videoRef}
+            className="h-full w-full object-contain"
+            playsInline
+            autoPlay
+            muted={muted}
+          />
+
+          {phase === 'playing' ? (
+            <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-black/60 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-emerald-300 backdrop-blur">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                Live
               </span>
-              <ControlButton
-                label="Previous camera"
-                onClick={onPrev}
-                disabled={!onPrev}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </ControlButton>
-              <ControlButton
-                label="Next camera"
-                onClick={onNext}
-                disabled={!onNext}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </ControlButton>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={onClose}
-                aria-label="Close player"
-                className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400 text-emerald-300 transition hover:border-emerald-400 hover:bg-emerald-400/10"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {resolution ? (
+                <span className="rounded-full border border-white/10 bg-black/60 px-2 py-1 font-mono text-[10px] text-zinc-300 backdrop-blur">
+                  {resolution}
+                </span>
+              ) : null}
+              <span className="rounded-full border border-white/10 bg-black/60 px-2 py-1 font-mono text-[10px] uppercase text-zinc-300 backdrop-blur">
+                {codecLabel(codec)} · {quality === 'sub' ? 'Sub' : 'Main'}
+              </span>
             </div>
-          </div>
+          ) : null}
 
-          <div className="relative min-h-0 flex-1 overflow-hidden bg-zinc-100">
-            <video
-              ref={videoRef}
-              className="h-full w-full object-contain"
-              playsInline
-              autoPlay
-              muted={muted}
-            />
+          {phase === 'connecting' ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60">
+              <Loader2 className="h-7 w-7 animate-spin text-accent" />
+              <p className="text-sm text-zinc-300">Connecting to stream…</p>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                {quality} · {codecLabel(codec)} ·{' '}
+                {protocol === 'auto' ? 'Auto' : protocol}
+              </p>
+            </div>
+          ) : null}
 
-            {phase === 'playing' ? (
-              <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/60 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-emerald-300 backdrop-blur">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-background-emerald-400" /> Live
-                </span>
-                {resolution ? (
-                  <span className="rounded-full border border-emerald-400/20 bg-emerald-400/60 px-2 py-1 font-mono text-[10px] text-emerald-300 backdrop-blur">
-                    {resolution}
-                  </span>
-                ) : null}
-                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/60 px-2 py-1 font-mono text-[10px] uppercase text-emerald-300 backdrop-blur">
-                  {codecLabel(codec)} · {quality === 'sub' ? 'Sub' : 'Main'}
-                </span>
-              </div>
-            ) : null}
-
-            {phase === 'connecting' ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-emerald-400/60">
-                <span className="h-7 w-7 animate-spin text-emerald-400" />
-                <p className="text-sm text-emerald-300">Connecting to stream…</p>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-400">
-                  {quality} · {codecLabel(codec)} ·{' '}
-                  {protocol === 'auto' ? 'Auto' : protocol}
+          {phase === 'unsupported' ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#07090d]/95 p-5 sm:p-8">
+              <div className="max-w-md text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-amber-400/20 bg-amber-400/10">
+                  <TriangleAlert className="h-6 w-6 text-amber-300" />
+                </div>
+                <h3 className="mt-4 text-base font-semibold text-white">
+                  HEVC stream can’t be decoded here
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  {errorDetail}
                 </p>
-              </div>
-            ) : null}
-
-            {phase === 'unsupported' ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-emerald-900/95 p-5 sm:p-8">
-                <div className="max-w-md text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-900/10">
-                    <TriangleAlert className="h-6 w-6 text-emerald-400" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-emerald-400">
-                    HEVC stream can't be decoded here
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-emerald-300">
-                    {errorDetail}
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed text-emerald-500">
-                    For universal browser playback, configure the NVR to output
-                    H.264 on the sub-stream, or add an FFmpeg transcode path in
-                    MediaMTX.
-                  </p>
-                  <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    <a
-                      href={openStreamPage}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 text-[11px] font-medium text-emerald-300 transition:hover:border-emerald-400 hover:bg-emerald-400/10"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Open stream page
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setAttempt((value) => value + 1)}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 text-[11px] font-medium text-emerald-300 transition:hover:bg-emerald-400/10"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Retry
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void copyRtsp()}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 text-[11px] font-medium text-emerald-300 transition:hover:bg-emerald-400/10"
-                    >
-                      Copy RTSP
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {phase === 'error' ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-emerald-900/95 p-5 sm:p-8">
-                <div className="max-w-md text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-900/10">
-                    <TriangleAlert className="h-6 w-6 text-emerald-400" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-emerald-400">
-                    Stream unavailable
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-emerald-300">
-                    {errorDetail || 'The stream could not be started.'}
-                  </p>
-                  <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setAttempt((value) => value + 1)}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 text-[11px] font-medium text-emerald-300 transition:hover:bg-emerald-400/10"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Retry
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setProtocol('hls')}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 text-[11px] font-medium text-emerald-300 transition:hover:bg-emerald-400/10"
-                    >
-                      Try HLS
-                    </button>
-                    <a
-                      href={openStreamPage}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 text-[11px] font-medium text-emerald-300 transition:hover:border-emerald-400 hover:bg-emerald-400/10"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Open stream page
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {notice ? (
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 shadow-sm backdrop-blur">
-                {notice}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="border-t border-emerald-400/20 px-3 py-2.5 sm:px-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-0.5">
-                {['sub', 'main'] as const.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setQuality(value)}
-                    className={cn(
-                      'rounded-md px-2.5 py-1 text-[11px] font-medium transition',
-                      quality === value
-                        ? 'bg-emerald-400/10 text-emerald-300'
-                      : 'text-emerald-300 hover:text-emerald-400 hover:bg-emerald-400/10',
-                    )}
+                <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                  For universal browser playback, configure the NVR to output
+                  H.264 on the sub-stream, or add an FFmpeg transcode path in
+                  MediaMTX.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <a
+                    href={openStreamPage}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-panel-raised"
                   >
-                    {value === 'sub' ? 'Sub' : 'Main'}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open stream page
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setAttempt((value) => value + 1)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-panel-raised"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Retry
                   </button>
-                ))}
-              </div>
-
-              <div className="hidden items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 py-1.5 text-[11px] text-emerald-300 sm:flex">
-                <span className="font-mono">{codecLabel(codec)}</span>
-                {!camera.browserPlayable[quality] ? (
-                  <span className="text-emerald-400/80">· no native support</span>
-                ) : (
-                  <span className="text-emerald-400/80">· browser ready</span>
-                )}
-              </div>
-
-              <select
-                value={protocol}
-                onChange={(event) => {
-                  setProtocol(event.target.value as Protocol);
-                }}
-                aria-label="Playback protocol"
-                className="h-8 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 text-[11px] text-emerald-300 outline-none transition focus:border-emerald-400"
-              >
-                <option value="auto">Auto</option>
-                <option value="webrtc">WebRTC</option>
-                <option value="hls">HLS</option>
-              </select>
-
-              <div className="ml-auto flex items-center gap-1">
-                <ControlButton
-                  label={muted ? 'Unmute' : 'Mute'}
-                  onClick={() => setMuted((value) => !value)}
-                >
-                  {muted ? (
-                    <VolumeX className="h-4 w-4" />
-                  ) : (
-                    <Volume2 className="h-4 w-4" />
-                  )}
-                </ControlButton>
-                <ControlButton label="Snapshot" onClick={takeSnapshot}>
-                  <CameraIcon className="h-4 w-4" />
-                </ControlButton>
-                <ControlButton label="PTZ (not implemented)" disabled>
-                  <Move className="h-4 w-4" />
-                </ControlButton>
-                <ControlButton
-                  label="Stream info"
-                  active={showInfo}
-                  onClick={() => setShowInfo((value) => !value)}
-                >
-                  <Info className="h-4 w-4" />
-                </ControlButton>
-                <ControlButton
-                  label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                  onClick={() => void toggleFullscreen()}
-                >
-                  {isFullscreen ? (
-                    <Minimize2 className="h-4 w-4" />
-                  ) : (
-                    <Maximize2 className="h-4 w-4" />
-                  )}
-                </ControlButton>
+                  <button
+                    type="button"
+                    onClick={() => void copyRtsp()}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-panel-raised"
+                  >
+                    Copy RTSP
+                  </button>
+                </div>
               </div>
             </div>
+          ) : null}
 
-            {showInfo ? (
-              <div className="mt-3 grid gap-3 rounded-lg border border-emerald-400/20 bg-emerald-400/10/70 p-3 sm:grid-cols-2">
-                <InfoRow
-                  label="Path"
-                  value={quality === 'sub' ? camera.id : `${camera.id}_main`}
-                />
-                <InfoRow label="Tracks" value={camera.status.tracks?.join(', ') || '—'} />
-                <InfoRow label="RTSP" value={stream.rtsp} />
-                <InfoRow label="HLS" value={stream.hls} />
-                <InfoRow label="WHEP" value={stream.whep} />
-                <InfoRow
-                  label="Notes"
-                  value={camera.notes ?? 'No notes for this camera.'}
-                />
+          {phase === 'error' ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#07090d]/95 p-5 sm:p-8">
+              <div className="max-w-md text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-rose-400/20 bg-rose-400/10">
+                  <TriangleAlert className="h-6 w-6 text-rose-300" />
+                </div>
+                <h3 className="mt-4 text-base font-semibold text-white">
+                  Stream unavailable
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  {errorDetail || 'The stream could not be started.'}
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAttempt((value) => value + 1)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-3 text-[11px] font-medium text-accent transition hover:bg-accent/15"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Retry
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProtocol('hls')}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-panel-raised"
+                  >
+                    Try HLS
+                  </button>
+                  <a
+                    href={openStreamPage}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-panel px-3 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-panel-raised"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open stream page
+                  </a>
+                </div>
               </div>
-            ) : null}
+            </div>
+          ) : null}
 
-            <p className="mt-2 hidden text-[10px] text-zinc-500 sm:block">
-              ← → switch camera · M mute · F fullscreen · Esc close
-            </p>
+          {notice ? (
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-lg border border-line bg-black/85 px-3 py-2 text-xs text-zinc-200 shadow-xl backdrop-blur">
+              {notice}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="border-t border-line bg-[#0a0d13] px-3 py-2.5 sm:px-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center rounded-lg border border-line bg-panel p-0.5">
+              {(['sub', 'main'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setQuality(value)}
+                  className={cn(
+                    'rounded-md px-2.5 py-1 text-[11px] font-medium transition',
+                    quality === value
+                      ? 'bg-white/10 text-white'
+                      : 'text-zinc-500 hover:text-zinc-300',
+                  )}
+                >
+                  {value === 'sub' ? 'Sub' : 'Main'}
+                </button>
+              ))}
+            </div>
+
+            <div className="hidden items-center gap-1.5 rounded-lg border border-line bg-panel px-2 py-1.5 text-[11px] text-zinc-400 sm:flex">
+              <span className="font-mono">{codecLabel(codec)}</span>
+              {!camera.browserPlayable[quality] ? (
+                <span className="text-amber-300/90">· no native support</span>
+              ) : (
+                <span className="text-emerald-300/80">· browser ready</span>
+              )}
+            </div>
+
+            <select
+              value={protocol}
+              onChange={(event) =>
+                setProtocol(event.target.value as Protocol)
+              }
+              aria-label="Playback protocol"
+              className="h-8 rounded-lg border border-line bg-panel px-2 text-[11px] text-zinc-300 outline-none transition focus:border-accent/40"
+            >
+              <option value="auto">Auto</option>
+              <option value="webrtc">WebRTC</option>
+              <option value="hls">HLS</option>
+            </select>
+
+            <div className="ml-auto flex items-center gap-1">
+              <ControlButton
+                label={muted ? 'Unmute' : 'Mute'}
+                onClick={() => setMuted((value) => !value)}
+              >
+                {muted ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </ControlButton>
+              <ControlButton label="Snapshot" onClick={takeSnapshot}>
+                <CameraIcon className="h-4 w-4" />
+              </ControlButton>
+              <ControlButton label="PTZ (not implemented)" disabled>
+                <Move className="h-4 w-4" />
+              </ControlButton>
+              <ControlButton
+                label="Stream info"
+                active={showInfo}
+                onClick={() => setShowInfo((value) => !value)}
+              >
+                <Info className="h-4 w-4" />
+              </ControlButton>
+              <ControlButton
+                label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                onClick={() => void toggleFullscreen()}
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="h-4 w-4" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" />
+                )}
+              </ControlButton>
+            </div>
           </div>
+
+          {showInfo ? (
+            <div className="mt-3 grid gap-3 rounded-lg border border-line bg-panel/70 p-3 sm:grid-cols-2">
+              <InfoRow
+                label="Path"
+                value={quality === 'sub' ? camera.id : `${camera.id}_main`}
+              />
+              <InfoRow
+                label="Tracks"
+                value={camera.status.tracks?.join(', ') || '—'}
+              />
+              <InfoRow label="RTSP" value={stream.rtsp} />
+              <InfoRow label="HLS" value={stream.hls} />
+              <InfoRow label="WHEP" value={stream.whep} />
+              <InfoRow
+                label="Notes"
+                value={camera.notes ?? 'No notes for this camera.'}
+              />
+            </div>
+          ) : null}
+
+          <p className="mt-2 hidden text-[10px] text-zinc-600 sm:block">
+            ← → switch camera · M mute · F fullscreen · Esc close
+          </p>
         </div>
       </div>
     </div>

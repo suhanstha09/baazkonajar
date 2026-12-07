@@ -1,4 +1,4 @@
-# Baaj Konajar — Web UI
+# Sentinel VMS — Web UI
 
 Next.js frontend for the VMS control plane. It talks to the Node adapter through
 a server-side proxy, then plays camera streams directly from MediaMTX.
