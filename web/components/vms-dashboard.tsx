@@ -317,14 +317,14 @@ export function VmsDashboard() {
                 label="Live streams"
                 value={loading ? '—' : (onlineCount ?? 0)}
                 hint={`of ${cameras.length} configured · on demand`}
-                tone={(onlineCount ?? 0) > 0 ? 'emerald' : 'default'}
+                tone="default"
               />
               <StatTile
                 icon={Move}
                 label="PTZ cameras"
                 value={loading ? '—' : ptzCount}
                 hint="Motorized controls"
-                tone="violet"
+                tone="default"
               />
               <StatTile
                 icon={ShieldCheck}
@@ -341,7 +341,7 @@ export function VmsDashboard() {
                     ? `Synced ${formatTime(new Date(health.mediamtx.lastSync))}`
                     : 'Awaiting first sync'
                 }
-                tone={health?.mediamtx.reachable ? 'emerald' : 'amber'}
+                tone="default"
               />
             </section>
 
@@ -515,19 +515,7 @@ export function VmsDashboard() {
       {selected ? (
         <CameraPlayer
           camera={selected}
-          position={{
-            index: Math.max(selectedIndex, 0),
-            total: navList.length,
-          }}
           onClose={() => setSelectedId(null)}
-          onPrev={
-            previousCamera
-              ? () => setSelectedId(previousCamera.id)
-              : undefined
-          }
-          onNext={
-            nextCamera ? () => setSelectedId(nextCamera.id) : undefined
-          }
         />
       ) : null}
     </div>

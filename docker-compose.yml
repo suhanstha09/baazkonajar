@@ -35,6 +35,7 @@ services:
       ADAPTER_URL: http://adapter:3000
       PORT: 3001
       NODE_ENV: production
+      NEXT_TURBO: "false"
     ports:
       - "3000:3001"
     depends_on:
