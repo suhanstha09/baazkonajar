@@ -1,9 +1,4 @@
-'use client';
-
-import { Cctv, Maximize2, Move, Play, Radio } from 'lucide-react';
-import type { Camera } from '@/lib/types';
-import { cn } from '@/lib/cn';
-import { CodecBadge, StatusDot } from './ui';
+'use client' import { Cctv, Maximize2, Move, Play, Radio } from 'lucide-react'; import type { Camera } from '@/lib/types'; import { cn } from '@/lib/cn'; import { CodecBadge, StatusDot } from './ui';
 
 export function CameraCard({
   camera,
@@ -22,16 +17,13 @@ export function CameraCard({
     <button
       type="button"
       onClick={onOpen}
-      className="group relative overflow-hidden rounded-xl border border-zinc-300 bg-zinc-100 text-zinc-900 transition duration-200 hover:-translate-y-0.5 hover:border-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+      className="group relative overflow-hidden rounded-xl border border-line bg-panel text-left transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
       <div className="relative aspect-video overflow-hidden">
-        <div className="absolute inset-0 bg-zinc-100/20" />
-        <div className="bg-grid absolute inset-0 opacity-20" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(34,211,238,0.08),transparent_55%),radial-gradient(circle_at_80%_90%,rgba(139,92,246,0.08),transparency_55%)]">
+        </div>
         <div className="absolute inset-0 flex items-center justify-center">
-          <Cctv
-            className="h-14 w-14 text-zinc-200 transition duration-300 group-hover:scale-110"
-            strokeWidth={1}
-          />
+          <Cctv className="h-14 w-14 text-emerald-400" />
         </div>
 
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
@@ -39,7 +31,7 @@ export function CameraCard({
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium uppercase tracking-wider backdrop-blur',
               live
-                ? 'border-zinc-300 bg-zinc-100 text-zinc-800'
+                ? 'border-emerald-400 bg-emerald-400/10 text-emerald-300'
                 : 'border-zinc-200 bg-zinc-100 text-zinc-400',
             )}
           >
@@ -52,7 +44,7 @@ export function CameraCard({
 
           <div className="flex items-center gap-1.5">
             {camera.ptz ? (
-              <span className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-600 backdrop-blur">
+              <span className="inline-flex items-center gap-1 rounded border border-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-300 backdrop-blur">
                 <Move className="h-2.5 w-2.5" />
                 PTZ
               </span>
@@ -63,14 +55,14 @@ export function CameraCard({
 
         <div className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
           <span className="flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 shadow-sm transition group-hover:scale-105">
-            <Play className="h-5 w-5 translate-x-0.5 fill-zinc-900 text-zinc-900" />
+            <Play className="h-5 w-5 translate-x-0.5 fill-emerald-400 text-emerald-400" />
           </span>
         </div>
 
         <div className="absolute inset-x-0 bottom-0 bg-zinc-900/30 p-3 pt-12">
           <div className="flex items-end justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-zinc-900">
+              <h3 className="truncate text-sm font-semibold text-white">
                 {camera.name}
               </h3>
               <p className="mt-0.5 truncate text-[11px] text-zinc-500">
@@ -85,7 +77,7 @@ export function CameraCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-zinc-300/70 px-3 py-2 text-[11px] text-zinc-500">
+      <div className="flex items-center justify-between border-t border-zinc-300/70 px-3 py-2 text-[11px] text-zinc-500">
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <Radio className="h-3 w-3 shrink-0" />
           <span className="truncate">{camera.nvrName}</span>

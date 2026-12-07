@@ -19,9 +19,6 @@ services:
     container_name: vms-adapter
     restart: unless-stopped
     env_file: ./adapter/.env
-    environment:
-      MEDIAMTX_API_URL: http://mediamtx:9997
-      PORT: 3000
     ports:
       - "3002:3000"
     depends_on:
@@ -32,10 +29,8 @@ services:
     container_name: vms-web
     restart: unless-stopped
     environment:
-      ADAPTER_URL: http://adapter:3000
       PORT: 3001
       NODE_ENV: production
-      NEXT_TURBO: "false"
     ports:
       - "3000:3001"
     depends_on:
