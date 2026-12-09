@@ -155,29 +155,41 @@ cameras:
     nvr: hikvision
     group: Hikvision
     mainPath: /Streaming/Channels/101
-    subPath: /Streaming/Channels/104
-    codecs: { main: hevc, sub: h264 }
+    subPath: /Streaming/Channels/101
+    codecs: { main: hevc, sub: hevc }
+    notes: NVR answers 453 to the real sub-stream (102); grid uses main until the sub-stream is enabled on the NVR.
 
   - id: hik_02_cam_192_168_1_115
     name: Hikvision 192.168.1.115
     nvr: hikvision
     group: Hikvision
     mainPath: /Streaming/Channels/201
-    subPath: /Streaming/Channels/204
-    codecs: { main: hevc, sub: h264 }
+    subPath: /Streaming/Channels/201
+    codecs: { main: hevc, sub: hevc }
+    notes: NVR answers 453 to the real sub-stream (202); grid uses main until the sub-stream is enabled on the NVR.
 
   - id: hik_03_cam_192_168_1_112
     name: Hikvision 192.168.1.112
     nvr: hikvision
     group: Hikvision
     mainPath: /Streaming/Channels/301
-    subPath: /Streaming/Channels/304
-    codecs: { main: hevc, sub: h264 }
+    subPath: /Streaming/Channels/301
+    codecs: { main: hevc, sub: hevc }
+    notes: NVR answers 453 to the real sub-stream (302); grid uses main until the sub-stream is enabled on the NVR.
 
   - id: hik_05_cam_192_168_1_64
     name: Hikvision 192.168.1.64
     nvr: hikvision
     group: Hikvision
     mainPath: /Streaming/Channels/501
-    subPath: /Streaming/Channels/501
-    codecs: { main: hevc, sub: h264 }
+    subPath: /Streaming/Channels/502
+    codecs: { main: hevc, sub: hevc }
+    ptz: { driver: onvif, channel: 5 }
+    notes: Sub-stream verified HEVC 704x576; plays via the H.264 transcode. Default detection 'all' — this is the single AI-tracked feed.
+
+  # --- External embeds (no NVR, no MediaMTX paths) ---
+  - id: fleet_01_vehicle_live
+    name: Vehicle Live Camera
+    group: Fleet
+    embedUrl: https://camera.sapkotakushal.com.np/live.html
+    notes: Cartracker live page over Cloudflare Tunnel; reachable while the vehicle is online.

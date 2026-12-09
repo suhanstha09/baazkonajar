@@ -48,6 +48,16 @@ export function SystemView({
     return paths.filter((path) => path.name.toLowerCase().includes(needle));
   }, [filter, paths]);
 
+  const expectedPaths = cameras.reduce(
+    (total, camera) =>
+      total +
+      (camera.kind === 'embed'
+        ? 0
+        : 2 +
+          (camera.transcoded?.sub ? 1 : 0) +
+          (camera.transcoded?.main ? 1 : 0)),
+    0,
+  );
   const livePaths = paths.filter((path) => path.ready).length;
   const totalReaders = paths.reduce(
     (total, path) => total + (path.readers?.length ?? 0),
@@ -90,7 +100,7 @@ export function SystemView({
           icon={Database}
           label="Configured paths"
           value={paths.length}
-          hint={`${nvrs.length * 2 || 0} expected (sub + main)`}
+          hint={`${expectedPaths} expected (sub + main + H.264)`}
         />
         <StatTile
           icon={Activity}
@@ -300,10 +310,14 @@ export function SystemView({
             </thead>
             <tbody className="divide-y divide-line/60">
               {filteredPaths.map((path) => {
-                const isMain = path.name.endsWith('_main');
-                const baseName = isMain
-                  ? path.name.slice(0, -'_main'.length)
+                const isH264 = path.name.endsWith('_h264');
+                const withoutVariant = isH264
+                  ? path.name.slice(0, -'_h264'.length)
                   : path.name;
+                const isMain = withoutVariant.endsWith('_main');
+                const baseName = isMain
+                  ? withoutVariant.slice(0, -'_main'.length)
+                  : withoutVariant;
 
                 return (
                   <tr
@@ -325,6 +339,11 @@ export function SystemView({
                         >
                           {isMain ? 'main' : 'sub'}
                         </span>
+                        {isH264 ? (
+                          <span className="rounded bg-emerald-400/10 px-1 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
+                            h264
+                          </span>
+                        ) : null}
                       </div>
                     </td>
                     <td className="px-3 py-2">

@@ -3,7 +3,8 @@ import cors from '@fastify/cors';
 import { registerApiKeyAuth } from './auth.js';
 import { toCameraDto } from './cameras.js';
 import { loadConfig, resolveCameras } from './config.js';
-import { MediaMtxClient } from './mediamtx.js';
+import { ptzMove, ptzStop, type PtzTarget } from './ptz.js';
+import { MediaMtxClient, buildTranscodeCommand } from './mediamtx.js';
 import { buildStreamUrls, getPublicMediaConfig } from './streams.js';
 import type {
   MediaMtxPathConfig,
@@ -39,14 +40,24 @@ function desiredPathConfig(
   };
 }
 
+function desiredTranscodeConfig(
+  sourcePath: string,
+  destPath: string,
+): MediaMtxPathConfig {
+  return {
+    source: 'publisher',
+    runOnDemand: buildTranscodeCommand(sourcePath, destPath),
+    runOnDemandStartTimeout: '15s',
+    runOnDemandCloseAfter: '30s',
+  };
+}
+
 async function ensurePath(
   client: MediaMtxClient,
   existing: Map<string, MediaMtxPathInfo>,
   name: string,
-  source: string,
-  transport: Transport,
+  desired: MediaMtxPathConfig,
 ): Promise<void> {
-  const desired = desiredPathConfig(source, transport);
   const current = existing.get(name);
 
   if (!current) {
@@ -58,7 +69,8 @@ async function ensurePath(
   if (
     redactCredentials(current.source) !== redactCredentials(desired.source) ||
     current.rtspTransport !== desired.rtspTransport ||
-    current.sourceOnDemand !== desired.sourceOnDemand
+    current.sourceOnDemand !== desired.sourceOnDemand ||
+    current.runOnDemand !== desired.runOnDemand
   ) {
     await client.editPath(name, desired);
     existing.set(name, { name, ...desired });
@@ -98,20 +110,38 @@ export async function buildServer() {
       const existing = new Map(configPaths.map((item) => [item.name, item]));
 
       for (const camera of cameras) {
+        // Embed cameras have no MediaMTX paths; the browser loads them directly.
+        if (camera.kind !== 'nvr') {
+          continue;
+        }
         await ensurePath(
           mediamtx,
           existing,
           camera.paths.sub,
-          camera.rtsp.sub,
-          camera.nvrConfig.transport,
+          desiredPathConfig(camera.rtsp.sub, camera.nvrConfig.transport),
         );
         await ensurePath(
           mediamtx,
           existing,
           camera.paths.main,
-          camera.rtsp.main,
-          camera.nvrConfig.transport,
+          desiredPathConfig(camera.rtsp.main, camera.nvrConfig.transport),
         );
+        if (camera.paths.subH264) {
+          await ensurePath(
+            mediamtx,
+            existing,
+            camera.paths.subH264,
+            desiredTranscodeConfig(camera.paths.sub, camera.paths.subH264),
+          );
+        }
+        if (camera.paths.mainH264) {
+          await ensurePath(
+            mediamtx,
+            existing,
+            camera.paths.mainH264,
+            desiredTranscodeConfig(camera.paths.main, camera.paths.mainH264),
+          );
+        }
       }
 
       lastSync = new Date().toISOString();
@@ -122,8 +152,10 @@ export async function buildServer() {
     }
   }
 
-  await refreshRuntime();
-  await syncPaths();
+  // Kick off the first refresh/sync without blocking listen: the control plane
+  // must stay responsive (health, camera list) even when MediaMTX is down.
+  void refreshRuntime();
+  void syncPaths();
 
   setInterval(() => {
     void refreshRuntime();
@@ -151,7 +183,9 @@ export async function buildServer() {
   app.get('/health', async () => {
     const online = runtimePaths
       ? cameras.filter(
-          (camera) => runtimePaths?.get(camera.paths.sub)?.ready,
+          (camera) =>
+            camera.kind === 'nvr' &&
+            runtimePaths?.get(camera.paths.sub)?.ready,
         ).length
       : null;
 
@@ -202,8 +236,24 @@ export async function buildServer() {
         return reply.code(404).send({ error: 'Camera not found' });
       }
 
+      if (camera.kind === 'embed') {
+        return {
+          id: camera.id,
+          kind: camera.kind,
+          embedUrl: camera.embedUrl,
+          codecs: camera.codecs,
+          browserPlayable: {
+            main: false,
+            sub: false,
+          },
+          streams: null,
+        };
+      }
+
       return {
         id: camera.id,
+        kind: camera.kind,
+        embedUrl: null,
         codecs: camera.codecs,
         browserPlayable: {
           main: camera.codecs.main === 'h264',
@@ -239,14 +289,87 @@ export async function buildServer() {
 
   app.get('/api/mediamtx/paths', async () => mediamtx.listRuntimePaths());
 
-  app.post<{ Params: { id: string } }>(
-    '/api/cameras/:id/ptz',
-    async (_request, reply) =>
-      reply.code(501).send({
-        error: 'PTZ not implemented yet',
-        hint: 'Add ONVIF/ISAPI support in the adapter before exposing this endpoint.',
-      }),
-  );
+  app.post<{
+    Params: { id: string };
+    Body: {
+      action?: string;
+      pan?: number;
+      tilt?: number;
+      zoom?: number;
+    };
+  }>('/api/cameras/:id/ptz', async (request, reply) => {
+    const camera = cameras.find((item) => item.id === request.params.id);
+    if (!camera) {
+      return reply.code(404).send({ error: 'Camera not found' });
+    }
+    if (camera.kind !== 'nvr' || !camera.ptzConfig) {
+      return reply.code(501).send({
+        error: 'PTZ not configured for this camera',
+        hint: 'Add a ptz driver block (onvif host/channel) to the camera entry.',
+      });
+    }
+
+    const action = request.body?.action ?? 'stop';
+    if (action !== 'move' && action !== 'stop') {
+      return reply
+        .code(400)
+        .send({ error: 'Invalid PTZ action: expected "move" or "stop".' });
+    }
+
+    const axis = (value: number | undefined): number => {
+      if (value === undefined) {
+        return 0;
+      }
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        throw new Error('PTZ pan/tilt/zoom must be numbers.');
+      }
+      if (value < -1 || value > 1) {
+        throw new Error('PTZ pan/tilt/zoom must be between -1 and 1.');
+      }
+      return value;
+    };
+
+    let pan = 0;
+    let tilt = 0;
+    let zoom = 0;
+    try {
+      pan = axis(request.body?.pan);
+      tilt = axis(request.body?.tilt);
+      zoom = axis(request.body?.zoom);
+    } catch (error) {
+      return reply
+        .code(400)
+        .send({ error: error instanceof Error ? error.message : String(error) });
+    }
+
+    const username = process.env[camera.ptzConfig.usernameEnv ?? camera.nvrConfig.usernameEnv];
+    const password = process.env[camera.ptzConfig.passwordEnv ?? camera.nvrConfig.passwordEnv];
+    if (!username || !password) {
+      app.log.error(`PTZ credentials missing for camera ${camera.id}`);
+      return reply.code(500).send({ error: 'PTZ credentials not configured.' });
+    }
+
+    const target: PtzTarget = {
+      host: camera.ptzConfig.host ?? camera.nvrConfig.host,
+      port: camera.ptzConfig.port ?? 80,
+      username,
+      password,
+      channel: camera.ptzConfig.channel,
+      profile: camera.ptzConfig.profile,
+    };
+
+    try {
+      const result =
+        action === 'move'
+          ? await ptzMove(target, pan, tilt, zoom)
+          : await ptzStop(target);
+      return { ok: true, id: camera.id, action, profile: result.profile };
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      app.log.warn(`PTZ ${action} failed for ${camera.id}: ${detail}`);
+      return reply.code(502).send({ error: 'PTZ command failed', detail });
+    }
+  });
 
   app.get<{ Params: { id: string } }>(
     '/api/cameras/:id/snapshot',

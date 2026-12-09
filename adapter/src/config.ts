@@ -3,10 +3,26 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import YAML from 'yaml';
 import { z } from 'zod';
-import type { AppConfig, Codec, NvrConfig, ResolvedCamera } from './types.js';
+import type {
+  AppConfig,
+  Codec,
+  DetectionDefault,
+  NvrConfig,
+  ResolvedCamera,
+} from './types.js';
 
 const codecSchema = z.enum(['h264', 'hevc', 'unknown']);
 const transportSchema = z.enum(['tcp', 'udp']);
+
+const ptzSchema = z.object({
+  driver: z.enum(['onvif']).default('onvif'),
+  host: z.string().min(1).optional(),
+  port: z.number().int().positive().optional(),
+  channel: z.number().int().positive().optional(),
+  profile: z.string().min(1).optional(),
+  usernameEnv: z.string().min(1).optional(),
+  passwordEnv: z.string().min(1).optional(),
+});
 
 const nvrSchema = z.object({
   name: z.string().min(1),
@@ -17,27 +33,82 @@ const nvrSchema = z.object({
   transport: transportSchema.default('tcp'),
 });
 
-const cameraSchema = z.object({
-  id: z
-    .string()
-    .regex(
-      /^[a-z0-9_]+$/,
-      'camera id must contain only lowercase letters, numbers, and underscores',
-    ),
-  name: z.string().min(1),
-  nvr: z.string().min(1),
-  group: z.string().optional(),
-  mainPath: z.string().min(1),
-  subPath: z.string().min(1).optional(),
-  codecs: z
-    .object({
-      main: codecSchema.optional(),
-      sub: codecSchema.optional(),
-    })
-    .optional(),
-  ptz: z.boolean().optional(),
-  notes: z.string().optional(),
-});
+const cameraSchema = z
+  .object({
+    id: z
+      .string()
+      .regex(
+        /^[a-z0-9_]+$/,
+        'camera id must contain only lowercase letters, numbers, and underscores',
+      ),
+    name: z.string().min(1),
+    nvr: z.string().min(1).optional(),
+    group: z.string().optional(),
+    mainPath: z.string().min(1).optional(),
+    subPath: z.string().min(1).optional(),
+    embedUrl: z
+      .string()
+      .min(1)
+      .refine((value) => {
+        try {
+          new URL(value);
+          return true;
+        } catch {
+          return false;
+        }
+      }, 'embedUrl must be a valid URL')
+      .optional(),
+    codecs: z
+      .object({
+        main: codecSchema.optional(),
+        sub: codecSchema.optional(),
+      })
+      .optional(),
+    ptz: z.union([z.boolean(), ptzSchema]).optional(),
+    detection: z.enum(['all', 'faces', 'off']).optional(),
+    notes: z.string().optional(),
+  })
+  .superRefine((camera, ctx) => {
+    if (camera.embedUrl) {
+      if (camera.nvr) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'nvr must be omitted when embedUrl is set',
+          path: ['nvr'],
+        });
+      }
+      if (camera.mainPath) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'mainPath must be omitted when embedUrl is set',
+          path: ['mainPath'],
+        });
+      }
+      if (camera.subPath) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'subPath must be omitted when embedUrl is set',
+          path: ['subPath'],
+        });
+      }
+      return;
+    }
+
+    if (!camera.nvr) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'nvr is required unless embedUrl is set',
+        path: ['nvr'],
+      });
+    }
+    if (!camera.mainPath) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'mainPath is required unless embedUrl is set',
+        path: ['mainPath'],
+      });
+    }
+  });
 
 const appSchema = z.object({
   nvrs: z.record(z.string(), nvrSchema),
@@ -71,7 +142,7 @@ export function loadConfig(file = process.env.CONFIG_FILE ?? 'config/cameras.yam
     }
     ids.add(camera.id);
 
-    if (!parsed.nvrs[camera.nvr]) {
+    if (camera.nvr && !parsed.nvrs[camera.nvr]) {
       throw new Error(`Camera ${camera.id} references unknown NVR: ${camera.nvr}`);
     }
   }
@@ -81,23 +152,59 @@ export function loadConfig(file = process.env.CONFIG_FILE ?? 'config/cameras.yam
 
 export function resolveCameras(config: AppConfig): ResolvedCamera[] {
   return config.cameras.map((camera) => {
-    const nvrConfig = config.nvrs[camera.nvr];
-    const subPath = camera.subPath ?? camera.mainPath;
+    if (camera.embedUrl) {
+      return {
+        ...camera,
+        kind: 'embed' as const,
+        embedUrl: camera.embedUrl,
+        codecs: {
+          main: 'unknown' as Codec,
+          sub: 'unknown' as Codec,
+        },
+      };
+    }
+
+    const nvrId = camera.nvr;
+    const mainPath = camera.mainPath;
+    if (!nvrId || !mainPath) {
+      throw new Error(
+        `Camera ${camera.id} needs nvr + mainPath, or embedUrl.`,
+      );
+    }
+    const nvrConfig = config.nvrs[nvrId];
+    if (!nvrConfig) {
+      throw new Error(`Camera ${camera.id} references unknown NVR: ${nvrId}`);
+    }
+    const subPath = camera.subPath ?? mainPath;
+    const mainCodec = (camera.codecs?.main ?? 'unknown') as Codec;
+    const subCodec = (camera.codecs?.sub ?? 'unknown') as Codec;
 
     return {
       ...camera,
+      kind: 'nvr' as const,
+      nvr: nvrId,
+      mainPath,
       nvrConfig,
+      ptzConfig:
+        typeof camera.ptz === 'object' && camera.ptz !== null
+          ? { ...camera.ptz }
+          : null,
+      detection: (camera.detection ?? 'all') as DetectionDefault,
       paths: {
         sub: camera.id,
         main: `${camera.id}_main`,
+        ...(subCodec === 'hevc' ? { subH264: `${camera.id}_h264` } : {}),
+        ...(mainCodec === 'hevc'
+          ? { mainH264: `${camera.id}_main_h264` }
+          : {}),
       },
       rtsp: {
         sub: buildRtspUrl(nvrConfig, subPath),
-        main: buildRtspUrl(nvrConfig, camera.mainPath),
+        main: buildRtspUrl(nvrConfig, mainPath),
       },
       codecs: {
-        main: (camera.codecs?.main ?? 'unknown') as Codec,
-        sub: (camera.codecs?.sub ?? 'unknown') as Codec,
+        main: mainCodec,
+        sub: subCodec,
       },
     };
   });

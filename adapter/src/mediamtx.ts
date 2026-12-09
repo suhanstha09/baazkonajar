@@ -4,6 +4,27 @@ import type {
   MediaMtxPathInfo,
 } from './types.js';
 
+/**
+ * FFmpeg command (run inside the MediaMTX container) that pulls one
+ * passthrough path over local RTSP, transcodes it to H.264/AAC, and
+ * republishes it to the transcode path. Runs only while someone watches.
+ */
+export function buildTranscodeCommand(
+  sourcePath: string,
+  destPath: string,
+): string {
+  return [
+    'ffmpeg -hide_banner -loglevel warning -nostdin',
+    '-rtsp_transport tcp',
+    `-i rtsp://127.0.0.1:8554/${sourcePath}`,
+    '-c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p',
+    '-g 60 -keyint_min 60 -sc_threshold 0',
+    '-c:a aac -ar 44100',
+    '-rtsp_transport tcp',
+    `-f rtsp rtsp://127.0.0.1:8554/${destPath}`,
+  ].join(' ');
+}
+
 export class MediaMtxClient {
   private readonly authHeader?: string;
 

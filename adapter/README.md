@@ -42,7 +42,7 @@ NVRs (RTSP/TCP)
 2. Install dependencies and typecheck:
 
    ```powershell
-   cd E:\VMS\Frigate\adapter
+   cd E:\baazkonajar\adapter
    npm install
    npm run typecheck
    ```
@@ -72,7 +72,7 @@ NVRs (RTSP/TCP)
 | GET | `/api/nvrs` | NVR summary |
 | GET | `/api/mediamtx/paths` | Runtime MediaMTX paths |
 | POST | `/api/sync` | Re-sync camera paths into MediaMTX |
-| POST | `/api/cameras/:id/ptz` | PTZ placeholder (501 for now) |
+| POST | `/api/cameras/:id/ptz` | PTZ move/stop via ONVIF (501 when unconfigured) |
 | GET | `/api/cameras/:id/snapshot` | Snapshot placeholder (501 for now) |
 
 Example:
@@ -86,7 +86,7 @@ Invoke-RestMethod http://localhost:3000/api/cameras |
 
 ## Stream paths
 
-Each camera gets two MediaMTX paths:
+Each NVR camera gets two MediaMTX paths:
 
 - `<camera-id>` — sub-stream (use for the grid)
 - `<camera-id>_main` — main stream (use for fullscreen)
@@ -98,17 +98,60 @@ MediaMTX URLs:
 - HLS: `http://<PUBLIC_HOST>:8888/<path>/index.m3u8`
 - RTSP: `rtsp://<PUBLIC_HOST>:8554/<path>`
 
+## Embed cameras
+
+A camera can point at an external live page instead of an NVR channel:
+
+```yaml
+- id: fleet_01_vehicle_live
+  name: Vehicle Live Camera
+  group: Fleet
+  embedUrl: https://camera.sapkotakushal.com.np/live.html
+```
+
+Embed cameras skip MediaMTX entirely: no paths are synced, `streams` is
+`null`, `kind` is `"embed"`, and the UI loads `embedUrl` in an iframe.
+`nvr`, `mainPath`, and `subPath` must be omitted when `embedUrl` is set,
+and `nvr` + `mainPath` are required when it is not.
+
 ## Codec notes
 
-Verified on 2026-12-07:
+Verified by direct probe on 2026-12-07:
 
 - Tiandy main and sub streams are **HEVC/H.265**.
-- Hikvision sub-streams are **H.264**; Hikvision main streams are HEVC.
+- Hikvision channels 1–3 refuse their sub-streams over RTSP (`453 Not Enough
+  Bandwidth`); the grid uses their HEVC main streams until sub-streams are
+  enabled on the NVR. Channel 5 serves both: HEVC main (1440p) and HEVC sub
+  (704x576).
 - H.264 is the safe codec for browser WebRTC. HEVC support varies by browser.
 
-Recommended: change Tiandy sub-stream encoding to H.264 in the NVR settings. If
-that is not possible, add an HEVC→H.264 transcode path for the Tiandy grid streams
-(CPU/GPU cost) or accept limited browser support.
+Every HEVC stream also gets an on-demand `<id>_h264` transcode path: MediaMTX
+runs FFmpeg (libx264, veryfast) only while someone watches, so every browser
+plays every camera. This needs the `latest-ffmpeg` MediaMTX image. Setting the
+Tiandy sub-streams to H.264 in the NVR remains the zero-CPU alternative.
+
+## PTZ (ONVIF)
+
+Cameras with a `ptz` driver block get working pan/tilt/zoom through
+`POST /api/cameras/:id/ptz` with `{ action: 'move'|'stop', pan, tilt, zoom }`
+(velocities -1..1). Moves auto-stop after 3 seconds even if the matching
+stop is lost.
+
+```yaml
+- id: hik_05_cam_192_168_1_64
+  ptz: { driver: onvif, channel: 5 }
+```
+
+By default the driver talks ONVIF to the NVR host on port 80 with the
+NVR credentials, and picks the media profile matching `channel` (by name,
+then by position). Override with `host`, `port`, `usernameEnv`,
+`passwordEnv`, or an explicit `profile` token. `ptz: true` alone only
+marks capability (`ptzReady: false`). If profile auto-select fails, the
+502 response lists the available profiles — copy one into `profile:`.
+
+Hikvision notes: the NVR must have ONVIF enabled (Network → Advanced →
+Integration Protocol on most firmware), reachable on the HTTP port, with
+an ONVIF user. The `HIK_USER`/`HIK_PASS` admin account usually works.
 
 ## MediaMTX sync
 
@@ -140,5 +183,6 @@ Stale paths are not deleted automatically, so manual MediaMTX paths are safe.
 1. Test HLS/WebRTC playback for one Hikvision and one Tiandy camera.
 2. Add UI auth and a camera grid.
 3. Implement snapshots (FFmpeg or NVR snapshot APIs).
-4. Implement PTZ (ONVIF or vendor APIs) for the two PTZ cameras.
+4. Test PTZ on the LAN against the Hikvision NVR; add `ptz` driver
+   blocks for the two Tiandy PTZ cameras once their ONVIF path is verified.
 5. Add recording/playback if needed.

@@ -3,6 +3,7 @@ import type {
   HealthResponse,
   MediaMtxPath,
   Nvr,
+  PtzResponse,
   SyncResponse,
 } from './types';
 
@@ -41,5 +42,23 @@ export const api = {
     }
 
     return (await response.json()) as SyncResponse;
+  },
+  ptz: async (
+    id: string,
+    command: { action: 'move' | 'stop'; pan?: number; tilt?: number; zoom?: number },
+  ): Promise<PtzResponse> => {
+    const response = await fetch(`${BASE}/api/cameras/${id}/ptz`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(command),
+      cache: 'no-store',
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(detail || `${response.status} ${response.statusText}`);
+    }
+
+    return (await response.json()) as PtzResponse;
   },
 };

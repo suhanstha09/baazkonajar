@@ -3,12 +3,13 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Sentinel VMS',
-  description: 'Live camera surveillance over RTSP, WebRTC, and HLS.',
+  title: 'Nepal Police — CCTV Monitoring Console',
+  description:
+    'Nepal Police centralized live camera surveillance console.',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#06080c',
+  themeColor: '#003893',
   width: 'device-width',
   initialScale: 1,
 };

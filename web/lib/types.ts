@@ -1,4 +1,8 @@
+import type { DetectionMode } from './detection-modes';
+
 export type Codec = 'h264' | 'hevc' | 'unknown';
+
+export type CameraKind = 'nvr' | 'embed';
 
 export interface StreamUrls {
   webrtc: string;
@@ -17,10 +21,15 @@ export interface Camera {
   id: string;
   name: string;
   group?: string;
+  kind: CameraKind;
   nvr: string;
   nvrName: string;
   ptz: boolean;
+  ptzReady: boolean;
+  defaultDetectionMode: DetectionMode;
   notes?: string;
+  /** Set for embed cameras; rendered in an iframe. */
+  embedUrl: string | null;
   codecs: {
     main: Codec;
     sub: Codec;
@@ -29,9 +38,14 @@ export interface Camera {
     main: boolean;
     sub: boolean;
   };
+  /** Null for embed cameras, which have no MediaMTX paths. */
   streams: {
     sub: StreamUrls;
     main: StreamUrls;
+  } | null;
+  transcoded: {
+    sub: StreamUrls | null;
+    main: StreamUrls | null;
   };
   status: CameraStatus;
 }
@@ -83,4 +97,11 @@ export interface SyncResponse {
   ok: boolean;
   lastSync: string | null;
   lastSyncError: string | null;
+}
+
+export interface PtzResponse {
+  ok: boolean;
+  id: string;
+  action: 'move' | 'stop';
+  profile: string;
 }

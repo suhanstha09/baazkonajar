@@ -3,7 +3,7 @@
 import { Cctv, Maximize2, Move, Play, Radio } from 'lucide-react';
 import type { Camera } from '@/lib/types';
 import { cn } from '@/lib/cn';
-import { CodecBadge, StatusDot } from './ui';
+import { CodecBadge, EmbedBadge, StatusDot } from './ui';
 
 export function CameraCard({
   camera,
@@ -22,10 +22,10 @@ export function CameraCard({
     <button
       type="button"
       onClick={onOpen}
-      className="group relative overflow-hidden rounded-xl border border-line bg-panel text-left transition duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+      className="group relative overflow-hidden rounded-xl border border-line bg-panel text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
     >
-      <div className="relative aspect-video overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(34,211,238,0.08),transparent_55%),radial-gradient(circle_at_80%_90%,rgba(139,92,246,0.08),transparent_50%)]" />
+      <div className="relative aspect-video overflow-hidden bg-slate-900">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.09),transparent_55%),radial-gradient(circle_at_80%_90%,rgba(59,130,246,0.05),transparent_50%)]" />
         <div className="bg-grid absolute inset-0 opacity-50" />
         <div className="absolute inset-0 flex items-center justify-center">
           <Cctv
@@ -37,16 +37,17 @@ export function CameraCard({
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-medium uppercase tracking-wider backdrop-blur',
+              'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur',
               live
-                ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+                ? 'border-flag-red bg-flag-red text-white shadow-sm'
                 : 'border-white/10 bg-black/40 text-zinc-400',
             )}
           >
-            <StatusDot
-              state={live ? 'live' : idle ? 'idle' : 'unknown'}
-              pulse={live}
-            />
+            {live ? (
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+            ) : (
+              <StatusDot state={idle ? 'idle' : 'unknown'} pulse={false} />
+            )}
             {live ? 'Live' : idle ? 'Idle' : 'Unknown'}
           </span>
 
@@ -57,7 +58,13 @@ export function CameraCard({
                 PTZ
               </span>
             ) : null}
-            <CodecBadge codec={camera.codecs.sub} />
+            {camera.kind === 'embed' ? (
+              <EmbedBadge />
+            ) : (
+              <CodecBadge
+                codec={camera.transcoded?.sub ? 'h264' : camera.codecs.sub}
+              />
+            )}
           </div>
         </div>
 
@@ -85,12 +92,12 @@ export function CameraCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-line/70 px-3 py-2 text-[11px] text-zinc-500">
+      <div className="flex items-center justify-between gap-2 border-t border-line/70 bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <Radio className="h-3 w-3 shrink-0" />
           <span className="truncate">{camera.nvrName}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-zinc-600 opacity-0 transition group-hover:opacity-100">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-slate-400 opacity-0 transition group-hover:opacity-100">
           <Maximize2 className="h-3 w-3" />
           Open
         </span>
